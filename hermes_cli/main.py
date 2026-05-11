@@ -5264,6 +5264,13 @@ def cmd_cron(args):
     cron_command(args)
 
 
+def cmd_idle(args):
+    """Idle-triggered autonomous work loop."""
+    from hermes_cli.idle import idle_command
+
+    return idle_command(args)
+
+
 def cmd_webhook(args):
     """Webhook subscription management."""
     from hermes_cli.webhook import webhook_command
@@ -9047,7 +9054,7 @@ _BUILTIN_SUBCOMMANDS = frozenset(
         "acp", "auth", "backup", "checkpoints", "claw", "completion",
         "computer-use",
         "config", "cron", "curator", "dashboard", "debug", "doctor",
-        "dump", "fallback", "gateway", "hooks", "import", "insights",
+        "dump", "fallback", "gateway", "hooks", "idle", "import", "insights",
         "kanban", "login", "logout", "logs", "mcp", "memory", "model",
         "pairing", "plugins", "profile", "sessions", "setup", "skills",
         "slack", "status", "tools", "uninstall", "update", "version",
@@ -9796,6 +9803,90 @@ def main():
     _add_accept_hooks_flag(cron_tick)
     _add_accept_hooks_flag(cron_parser)
     cron_parser.set_defaults(func=cmd_cron)
+
+    # =========================================================================
+    # idle command
+    # =========================================================================
+    idle_parser = subparsers.add_parser(
+        "idle",
+        help="Run autonomous work when the computer is idle",
+        description=(
+            "Run Hermes while the computer is idle, and interrupt the active "
+            "agent run when keyboard or mouse activity resumes."
+        ),
+    )
+    idle_subparsers = idle_parser.add_subparsers(dest="idle_command")
+    idle_run = idle_subparsers.add_parser(
+        "run",
+        help="Start the idle-triggered autonomous work loop",
+    )
+    idle_run.add_argument(
+        "--after",
+        default="5m",
+        help="Idle duration before starting work, e.g. 300s, 5m, or 1h (default: 5m)",
+    )
+    idle_run.add_argument(
+        "--poll",
+        default="5s",
+        help="How often to poll desktop idle state (default: 5s)",
+    )
+    idle_run.add_argument(
+        "--once",
+        action="store_true",
+        help="Run one idle-triggered work session and exit",
+    )
+    idle_run.add_argument(
+        "--prompt",
+        default="",
+        help="Optional focus instruction appended to the idle work prompt",
+    )
+    idle_run.add_argument(
+        "--workdir",
+        default=None,
+        help="Project directory for context and terminal/file tools (default: current directory)",
+    )
+    idle_install = idle_subparsers.add_parser(
+        "install",
+        help="Install the idle work loop to start at Windows logon",
+    )
+    idle_install.add_argument(
+        "--after",
+        default="5m",
+        help="Idle duration before starting work, e.g. 300s, 5m, or 1h (default: 5m)",
+    )
+    idle_install.add_argument(
+        "--poll",
+        default="5s",
+        help="How often to poll desktop idle state (default: 5s)",
+    )
+    idle_install.add_argument(
+        "--prompt",
+        default="",
+        help="Optional focus instruction appended to the idle work prompt",
+    )
+    idle_install.add_argument(
+        "--workdir",
+        default=None,
+        help="Project directory for context and terminal/file tools (default: current directory)",
+    )
+    idle_install.add_argument(
+        "--no-start",
+        action="store_true",
+        help="Install the logon task without starting it immediately",
+    )
+    idle_uninstall = idle_subparsers.add_parser(
+        "uninstall",
+        help="Remove the idle work loop Windows logon task",
+    )
+    idle_status = idle_subparsers.add_parser(
+        "status",
+        help="Show idle work loop autostart status",
+    )
+    idle_parser.set_defaults(func=cmd_idle)
+    idle_run.set_defaults(func=cmd_idle)
+    idle_install.set_defaults(func=cmd_idle)
+    idle_uninstall.set_defaults(func=cmd_idle)
+    idle_status.set_defaults(func=cmd_idle)
 
     # =========================================================================
     # webhook command
